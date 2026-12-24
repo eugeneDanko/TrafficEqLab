@@ -10,8 +10,13 @@ permissions:
 
 jobs:
   portable:
+    name: ${{ github.event_name == 'push' && 'Quick start' || format('Tests {0} of 6', matrix.part) }}
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(github.event_name == 'push' && '[1]' || '[1,2,3,4,5,6]') }}
     env:
       OMP_NUM_THREADS: "1"
       MKL_NUM_THREADS: "1"
@@ -35,6 +40,24 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -m ipykernel install --sys-prefix --name tes-cpu --display-name "TES CPU (PyTorch)"
       - name: Generate, train, validate and reopen the saved experiment
+        if: matrix.part == 1
         run: python -I -B -X utf8 tests/integration/check_experiment_notebook.py
-      - name: Run test suite
-        run: python -I -B -X utf8 -m pytest -q -rs -p no:cacheprovider --tb=short
+      - name: Check installation, migrations and moving a project
+        if: github.event_name == 'push'
+        run: >
+          python -I -B -X utf8 -m pytest -q -rs -p no:cacheprovider --tb=short
+          tests/test_package.py tests/unit/test_project.py tests/unit/test_migrations.py
+          tests/integration/test_generation_projects.py::test_full_scenario_and_move
+          tests/integration/test_notebook_generation.py::test_notebook_source
+      - name: Run a disjoint part of the full test suite
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PART: ${{ matrix.part }}
+          TOTAL: ${{ strategy.job-total }}
+        run: |
+          python -m pip install pytest-xdist
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $files = @(Get-ChildItem tests -File -Recurse -Include 'test_*.py','*_test.py' | Sort-Object FullName)
+          $group = @(for ($i = [int]$env:PART - 1; $i -lt $files.Count; $i += [int]$env:TOTAL) { $files[$i].FullName })
+          if ($group.Count -eq 0) { throw 'Empty test group' }
+          python -I -B -X utf8 -m pytest -n 2 --dist loadfile -q -rs -p no:cacheprovider --tb=short @group

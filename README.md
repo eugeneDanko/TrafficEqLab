@@ -45,11 +45,13 @@ $python = (Resolve-Path .\.venv\Scripts\python.exe).Path
 
 ### Проверка установки
 
-Из корня проекта в PowerShell запустите сквозную проверку ноутбука и тесты. Проверка использует временные данные.
+Из корня проекта в PowerShell запустите сквозную проверку ноутбука и тесты. Проверка использует временные данные. Полный набор включает обучение моделей и восстановление после сбоев, поэтому он может занять значительное время.
 
 ```powershell
 .\.venv\Scripts\python.exe -I -B -X utf8 tests\integration\check_experiment_notebook.py
 .\.venv\Scripts\python.exe -I -B -X utf8 -m pytest -q
 ```
+
+При обновлении `main` [GitHub Actions](https://github.com/eugeneDanko/TrafficEqLab/actions/workflows/windows.yml) проверяет установку, перенос проекта и запуск ноутбука. Для полного прогона на Windows выберите **Run workflow**. Тестовые файлы распределяются между шестью заданиями.
 
 [Руководство и примеры Python](GUIDE.md) · [Устройство пакетов](docs/architecture/layout.md) · [Эксперименты](docs/architecture/experiments.md) · [Дорожная карта](docs/architecture/project-roadmap.md)
