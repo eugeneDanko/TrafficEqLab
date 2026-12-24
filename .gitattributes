@@ -1,0 +1,11 @@
+* text=auto
+# Migration integrity is checked against the exact bytes on disk.
+*.sql text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.ipynb text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf

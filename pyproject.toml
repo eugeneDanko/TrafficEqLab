@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "transport-equilibrium"
+version = "0.1.0"
+requires-python = ">=3.13"
+
+[project.optional-dependencies]
+storage = ["numpy>=2.1", "h5py>=3.12"]
+generation = ["numpy>=2.1", "h5py>=3.12", "networkx>=3.4"]
+visualization = ["matplotlib>=3.9"]
+prototype = ["numpy>=2.1", "torch==2.16.0"]
+dev = ["pytest"]
+notebook = ["jupyterlab", "ipykernel"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+"transport_equilibrium.registry" = ["sql/migrations/*.sql"]

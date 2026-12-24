@@ -1,0 +1,698 @@
+{
+  "format_version": 1,
+  "reference_file": "EXP-001.1.examples.json",
+  "reference_examples": [
+    {
+      "name": "fixed",
+      "design_hash": "cd41a2684bfdf83b045503444181b4363a4cd8873853e4d5fe4221350568634a",
+      "count": 1,
+      "expected_rows": [
+        {
+          "case_index": 0,
+          "group_path": [],
+          "condition": {
+            "data": {
+              "split_id": "SPL-0001"
+            },
+            "model": {
+              "architecture": "hetgat-v1",
+              "adapter": "AUTO",
+              "scheme": {
+                "variant": "C",
+                "order": "VR",
+                "all_bpr": true,
+                "hidden_dim": 16,
+                "decoder": "kan"
+              }
+            },
+            "training": {
+              "epochs": 8,
+              "learning_rate": 0.003,
+              "batch_size": 6
+            },
+            "evaluation": {
+              "partition": "val"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "decoder",
+      "design_hash": "20e738f8e1a1d99a319506b46e4e10c6e9cc8c6ad0247f9e2140f887de468d23",
+      "count": 2,
+      "expected_rows": [
+        {
+          "case_index": 0,
+          "group_path": [
+            "KAN"
+          ],
+          "condition": {
+            "data": {
+              "split_id": "SPL-0001"
+            },
+            "model": {
+              "architecture": "hetgat-v1",
+              "adapter": "AUTO",
+              "scheme": {
+                "variant": "C",
+                "order": "VR",
+                "all_bpr": true,
+                "hidden_dim": 16,
+                "decoder": "kan"
+              }
+            },
+            "training": {
+              "epochs": 8,
+              "learning_rate": 0.003,
+              "batch_size": 6
+            },
+            "evaluation": {
+              "partition": "val"
+            }
+          }
+        },
+        {
+          "case_index": 1,
+          "group_path": [
+            "MLP"
+          ],
+          "condition": {
+            "data": {
+              "split_id": "SPL-0001"
+            },
+            "model": {
+              "architecture": "hetgat-v1",
+              "adapter": "AUTO",
+              "scheme": {
+                "variant": "C",
+                "order": "VR",
+                "all_bpr": true,
+                "hidden_dim": 16,
+                "decoder": "mlp"
+              }
+            },
+            "training": {
+              "epochs": 8,
+              "learning_rate": 0.003,
+              "batch_size": 6
+            },
+            "evaluation": {
+              "partition": "val"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "nested",
+      "design_hash": "f0586819b6bab73c4eeddbf14cd319d2e2a9bfdc40d4086dc62247d7c9d77c58",
+      "count": 20,
+      "expected_rows": [
+        {
+          "case_index": 0,
+          "group_path": [
+            [
+              "S1",
+              "A"
+            ],
+            [
+              "large",
+              "relu"
+            ]
+          ],
+          "condition": {
+            "data": {
+              "split_id": "SPL-0001"
+            },
+            "model": {
+              "architecture": "flat-mlp-v1",
+              "adapter": "AUTO",
+              "scheme": {
+                "hidden_dims": [
+                  32,
+                  16
+                ],
+                "activation": "relu"
+              }
+            },
+            "training": {
+              "epochs": 8,
+              "learning_rate": 0.003,
+              "batch_size": 6
+            },
+            "evaluation": {
+              "partition": "val"
+            }
+          }
+        },
+        {
+          "case_index": 16,
+          "group_path": [
+            [
+              "S2",
+              "B"
+            ],
+            [
+              "medium",
+              "KAN"
+            ]
+          ],
+          "condition": {
+            "data": {
+              "split_id": "SPL-0002"
+            },
+            "model": {
+              "architecture": "hetgat-v1",
+              "adapter": "AUTO",
+              "scheme": {
+                "variant": "C",
+                "order": "VR",
+                "all_bpr": true,
+                "hidden_dim": 16,
+                "decoder": "kan"
+              }
+            },
+            "training": {
+              "epochs": 8,
+              "learning_rate": 0.001,
+              "batch_size": 12
+            },
+            "evaluation": {
+              "partition": "val"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "name": "active_only",
+      "condition": {
+        "model": {
+          "$vary": {
+            "Flat": {
+              "hidden_dims": {
+                "$vary": {
+                  "small": [
+                    16
+                  ],
+                  "large": [
+                    32,
+                    16
+                  ]
+                }
+              }
+            },
+            "Het": {
+              "scheme": {
+                "decoder": {
+                  "$vary": {
+                    "KAN": "kan",
+                    "MLP": "mlp"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "note": "@R",
+        "meta": [
+          {
+            "a.b": true
+          },
+          0,
+          null,
+          "$vary"
+        ]
+      },
+      "design": {
+        "combinations": {
+          "R": {
+            "grid": [
+              "model[Flat].hidden_dims"
+            ]
+          }
+        },
+        "result": "@R"
+      },
+      "expected_rows": [
+        {
+          "case_index": 0,
+          "group_path": [
+            "large"
+          ],
+          "condition": {
+            "model": {
+              "hidden_dims": [
+                32,
+                16
+              ]
+            },
+            "note": "@R",
+            "meta": [
+              {
+                "a.b": true
+              },
+              0,
+              null,
+              "$vary"
+            ]
+          }
+        },
+        {
+          "case_index": 1,
+          "group_path": [
+            "small"
+          ],
+          "condition": {
+            "model": {
+              "hidden_dims": [
+                16
+              ]
+            },
+            "note": "@R",
+            "meta": [
+              {
+                "a.b": true
+              },
+              0,
+              null,
+              "$vary"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "two_parents",
+      "condition": {
+        "a": {
+          "$vary": {
+            "P": {
+              "b": {
+                "$vary": {
+                  "1": {
+                    "width": {
+                      "$vary": {
+                        "small": 16
+                      }
+                    }
+                  },
+                  "2": {
+                    "width": {
+                      "$vary": {
+                        "small": 32
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "design": {
+        "combinations": {
+          "R": {
+            "grid": [
+              "a[P].b[1].width"
+            ]
+          }
+        },
+        "result": "@R"
+      },
+      "expected_rows": [
+        {
+          "case_index": 0,
+          "group_path": [
+            "small"
+          ],
+          "choices": {
+            "a": "P",
+            "a[P].b": "1",
+            "a[P].b[1].width": "small"
+          },
+          "condition": {
+            "a": {
+              "b": {
+                "width": 16
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "two_paths",
+      "condition": {
+        "mode": {
+          "$vary": {
+            "A": false
+          }
+        }
+      },
+      "design": {
+        "combinations": {
+          "T": {
+            "grid": [
+              "mode"
+            ]
+          },
+          "R": {
+            "Second": "@T",
+            "First": "@T"
+          }
+        },
+        "result": "@R"
+      },
+      "expected_rows": [
+        {
+          "case_index": 0,
+          "group_path": [
+            "First",
+            "A"
+          ],
+          "condition": {
+            "mode": false
+          }
+        },
+        {
+          "case_index": 1,
+          "group_path": [
+            "Second",
+            "A"
+          ],
+          "condition": {
+            "mode": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "json_values",
+      "condition": {
+        "x": {
+          "$vary": {
+            "A": null,
+            "B": 0,
+            "C": false,
+            "D": "",
+            "E": [],
+            "F": {},
+            "G": 1.0,
+            "H": "@C1"
+          }
+        }
+      },
+      "design": {
+        "combinations": {
+          "R": {
+            "grid": [
+              "x"
+            ]
+          }
+        },
+        "result": "@R"
+      },
+      "expected_rows": [
+        {
+          "case_index": 0,
+          "group_path": [
+            "A"
+          ],
+          "condition": {
+            "x": null
+          }
+        },
+        {
+          "case_index": 1,
+          "group_path": [
+            "B"
+          ],
+          "condition": {
+            "x": 0
+          }
+        },
+        {
+          "case_index": 2,
+          "group_path": [
+            "C"
+          ],
+          "condition": {
+            "x": false
+          }
+        },
+        {
+          "case_index": 3,
+          "group_path": [
+            "D"
+          ],
+          "condition": {
+            "x": ""
+          }
+        },
+        {
+          "case_index": 4,
+          "group_path": [
+            "E"
+          ],
+          "condition": {
+            "x": []
+          }
+        },
+        {
+          "case_index": 5,
+          "group_path": [
+            "F"
+          ],
+          "condition": {
+            "x": {}
+          }
+        },
+        {
+          "case_index": 6,
+          "group_path": [
+            "G"
+          ],
+          "condition": {
+            "x": 1.0
+          }
+        },
+        {
+          "case_index": 7,
+          "group_path": [
+            "H"
+          ],
+          "condition": {
+            "x": "@C1"
+          }
+        }
+      ]
+    }
+  ],
+  "invalid_examples": [
+    {
+      "name": "missing_width",
+      "condition": {
+        "model": {
+          "$vary": {
+            "HetGAT": {
+              "scheme": {
+                "hidden_dim": {
+                  "$vary": {
+                    "medium": 16
+                  }
+                },
+                "decoder": {
+                  "$vary": {
+                    "KAN": "kan"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "design": {
+        "combinations": {
+          "R": {
+            "grid": [
+              "model[HetGAT].scheme.decoder"
+            ]
+          }
+        },
+        "result": "@R"
+      },
+      "expected": {
+        "case_count": 1,
+        "stage": "resolve",
+        "reason": "unresolved_variation",
+        "field": "model[HetGAT].scheme.hidden_dim",
+        "case_index": 0,
+        "group_path": [
+          "KAN"
+        ],
+        "available": [
+          "medium"
+        ]
+      }
+    },
+    {
+      "name": "missing_after_preview",
+      "condition": {
+        "choice": {
+          "$vary": {
+            "B": {
+              "axis": {
+                "$vary": {
+                  "z": 1,
+                  "a": 2
+                }
+              }
+            },
+            "A": {
+              "fixed": 42
+            }
+          }
+        }
+      },
+      "design": {
+        "combinations": {
+          "R": {
+            "grid": [
+              "choice"
+            ]
+          }
+        },
+        "result": "@R"
+      },
+      "expected": {
+        "case_count": 2,
+        "prefix": [
+          {
+            "case_index": 0,
+            "group_path": [
+              "A"
+            ],
+            "condition": {
+              "choice": {
+                "fixed": 42
+              }
+            }
+          }
+        ],
+        "stage": "resolve",
+        "reason": "unresolved_variation",
+        "field": "choice[B].axis",
+        "case_index": 1,
+        "group_path": [
+          "B"
+        ],
+        "available": [
+          "a",
+          "z"
+        ]
+      }
+    },
+    {
+      "name": "structural_failure_after_preview",
+      "condition": {
+        "x": {
+          "$vary": {
+            "A": 1,
+            "B": 2
+          }
+        }
+      },
+      "design": {
+        "combinations": {
+          "R": {
+            "grid": [
+              "x",
+              "x"
+            ]
+          }
+        },
+        "result": "@R"
+      },
+      "expected": {
+        "prefix": [
+          {
+            "case_index": 0,
+            "group_path": [
+              [
+                "A",
+                "A"
+              ]
+            ],
+            "condition": {
+              "x": 1
+            }
+          }
+        ],
+        "stage": "validate",
+        "reason": "choice_conflict",
+        "field": "x",
+        "group_path": [
+          [
+            "A",
+            "B"
+          ]
+        ]
+      }
+    }
+  ],
+  "defensive_examples": [
+    {
+      "name": "invalid_label",
+      "condition": {
+        "x": {
+          "$vary": {
+            "A": 0
+          }
+        }
+      },
+      "choices": {
+        "x": "B"
+      },
+      "expected": {
+        "stage": "resolve",
+        "reason": "unknown_choice",
+        "field": "x",
+        "available": [
+          "A"
+        ]
+      }
+    },
+    {
+      "name": "inactive_choice",
+      "condition": {
+        "model": {
+          "$vary": {
+            "A": {
+              "width": 8
+            },
+            "B": {
+              "width": {
+                "$vary": {
+                  "small": 16
+                }
+              }
+            }
+          }
+        }
+      },
+      "choices": {
+        "model": "A",
+        "model[B].width": "small"
+      },
+      "expected": {
+        "stage": "resolve",
+        "reason": "unused_choice",
+        "field": "model[B].width"
+      }
+    }
+  ]
+}

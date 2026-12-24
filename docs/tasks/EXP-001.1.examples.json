@@ -1,0 +1,480 @@
+{
+  "format_version": 1,
+  "examples": [
+    {
+      "name": "decoder",
+      "condition": {
+        "data": {
+          "split_id": "SPL-0001"
+        },
+        "model": {
+          "architecture": "hetgat-v1",
+          "adapter": "AUTO",
+          "scheme": {
+            "variant": "C",
+            "order": "VR",
+            "all_bpr": true,
+            "hidden_dim": 16,
+            "decoder": {
+              "$vary": {
+                "MLP": "mlp",
+                "KAN": "kan"
+              }
+            }
+          }
+        },
+        "training": {
+          "epochs": 8,
+          "learning_rate": 0.003,
+          "batch_size": 6
+        },
+        "evaluation": {
+          "partition": "val"
+        }
+      },
+      "design": {
+        "combinations": {
+          "C1": {
+            "grid": [
+              "model.scheme.decoder"
+            ]
+          }
+        },
+        "result": "@C1"
+      },
+      "expected": {
+        "case_count": 2,
+        "choices": [
+          {
+            "model.scheme.decoder": "KAN"
+          },
+          {
+            "model.scheme.decoder": "MLP"
+          }
+        ],
+        "counts": {
+          "C1": [
+            2,
+            2
+          ]
+        },
+        "group_paths": [
+          [
+            "KAN"
+          ],
+          [
+            "MLP"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "nested",
+      "condition": {
+        "data": {
+          "split_id": {
+            "$vary": {
+              "S1": "SPL-0001",
+              "S2": "SPL-0002"
+            }
+          }
+        },
+        "model": {
+          "$vary": {
+            "MLP": {
+              "architecture": "flat-mlp-v1",
+              "adapter": "AUTO",
+              "scheme": {
+                "hidden_dims": {
+                  "$vary": {
+                    "small": [
+                      16
+                    ],
+                    "large": [
+                      32,
+                      16
+                    ]
+                  }
+                },
+                "activation": {
+                  "$vary": {
+                    "relu": "relu",
+                    "silu": "silu"
+                  }
+                }
+              }
+            },
+            "HetGAT": {
+              "architecture": "hetgat-v1",
+              "adapter": "AUTO",
+              "scheme": {
+                "variant": "C",
+                "order": "VR",
+                "all_bpr": true,
+                "hidden_dim": {
+                  "$vary": {
+                    "small": 8,
+                    "medium": 16,
+                    "large": 32
+                  }
+                },
+                "decoder": {
+                  "$vary": {
+                    "MLP": "mlp",
+                    "KAN": "kan"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "training": {
+          "epochs": 8,
+          "learning_rate": {
+            "$vary": {
+              "A": 0.003,
+              "B": 0.001
+            }
+          },
+          "batch_size": {
+            "$vary": {
+              "B": 12,
+              "A": 6
+            }
+          }
+        },
+        "evaluation": {
+          "partition": "val"
+        }
+      },
+      "design": {
+        "combinations": {
+          "C1": {
+            "grid": [
+              "model[MLP].scheme.hidden_dims",
+              "model[MLP].scheme.activation"
+            ]
+          },
+          "C2": {
+            "grid": [
+              "model[HetGAT].scheme.hidden_dim",
+              "model[HetGAT].scheme.decoder"
+            ]
+          },
+          "C3": {
+            "S1": "@C1",
+            "S2": "@C2"
+          },
+          "C4": {
+            "zip": [
+              "data.split_id",
+              "@C3"
+            ]
+          },
+          "C5": {
+            "zip": [
+              "training.learning_rate",
+              "training.batch_size"
+            ]
+          },
+          "C6": {
+            "grid": [
+              "@C4",
+              "@C5"
+            ]
+          }
+        },
+        "result": "@C6"
+      },
+      "expected": {
+        "case_count": 20,
+        "counts": {
+          "C1": [
+            4,
+            4
+          ],
+          "C2": [
+            6,
+            6
+          ],
+          "C3": [
+            2,
+            10
+          ],
+          "C4": [
+            2,
+            10
+          ],
+          "C5": [
+            2,
+            2
+          ],
+          "C6": [
+            4,
+            20
+          ]
+        },
+        "by_split": {
+          "S1": 8,
+          "S2": 12
+        },
+        "model_by_split": {
+          "S1": "MLP",
+          "S2": "HetGAT"
+        },
+        "training_pairs": {
+          "A": [
+            0.003,
+            6
+          ],
+          "B": [
+            0.001,
+            12
+          ]
+        },
+        "example_leaves": [
+          {
+            "data.split_id": "S1",
+            "model": "MLP",
+            "model[MLP].scheme.hidden_dims": "large",
+            "model[MLP].scheme.activation": "relu",
+            "training.learning_rate": "A",
+            "training.batch_size": "A"
+          },
+          {
+            "data.split_id": "S2",
+            "model": "HetGAT",
+            "model[HetGAT].scheme.hidden_dim": "medium",
+            "model[HetGAT].scheme.decoder": "KAN",
+            "training.learning_rate": "B",
+            "training.batch_size": "B"
+          }
+        ],
+        "example_group_paths": [
+          [
+            [
+              "S1",
+              "A"
+            ],
+            [
+              "large",
+              "relu"
+            ]
+          ],
+          [
+            [
+              "S2",
+              "B"
+            ],
+            [
+              "medium",
+              "KAN"
+            ]
+          ]
+        ],
+        "example_indices": [
+          0,
+          16
+        ]
+      }
+    },
+    {
+      "name": "fixed",
+      "condition": {
+        "data": {
+          "split_id": "SPL-0001"
+        },
+        "model": {
+          "architecture": "hetgat-v1",
+          "adapter": "AUTO",
+          "scheme": {
+            "variant": "C",
+            "order": "VR",
+            "all_bpr": true,
+            "hidden_dim": 16,
+            "decoder": "kan"
+          }
+        },
+        "training": {
+          "epochs": 8,
+          "learning_rate": 0.003,
+          "batch_size": 6
+        },
+        "evaluation": {
+          "partition": "val"
+        }
+      },
+      "design": null,
+      "expected": {
+        "case_count": 1,
+        "choices": [
+          {}
+        ],
+        "group_paths": [
+          []
+        ],
+        "counts": {}
+      }
+    }
+  ],
+  "invalid_examples": [
+    {
+      "name": "vary_without_design",
+      "condition": {
+        "x": {
+          "$vary": {
+            "B": 2,
+            "A": 1
+          }
+        }
+      },
+      "design": null,
+      "expected": {
+        "stage": "compile",
+        "reason": "design_required"
+      }
+    },
+    {
+      "name": "unknown_parent",
+      "condition": {
+        "model": {
+          "$vary": {
+            "HetGAT": {
+              "width": {
+                "$vary": {
+                  "B": 2,
+                  "A": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "design": {
+        "combinations": {
+          "C": {
+            "grid": [
+              "model[MLP].width"
+            ]
+          }
+        },
+        "result": "@C"
+      },
+      "expected": {
+        "stage": "compile",
+        "reason": "unknown_variant"
+      }
+    },
+    {
+      "name": "cycle",
+      "condition": {
+        "x": {
+          "$vary": {
+            "B": 2,
+            "A": 1
+          }
+        }
+      },
+      "design": {
+        "combinations": {
+          "C1": {
+            "grid": [
+              "@C2",
+              "x"
+            ]
+          },
+          "C2": {
+            "grid": [
+              "@C1"
+            ]
+          }
+        },
+        "result": "@C1"
+      },
+      "expected": {
+        "stage": "compile",
+        "reason": "cycle"
+      }
+    },
+    {
+      "name": "zip_mismatch",
+      "condition": {
+        "x": {
+          "$vary": {
+            "B": 2,
+            "A": 1
+          }
+        },
+        "y": {
+          "$vary": {
+            "A": 1,
+            "C": 3
+          }
+        }
+      },
+      "design": {
+        "combinations": {
+          "C": {
+            "zip": [
+              "x",
+              "y"
+            ]
+          }
+        },
+        "result": "@C"
+      },
+      "expected": {
+        "stage": "validate",
+        "reason": "zip_keys",
+        "left_only": [
+          "B"
+        ],
+        "right_only": [
+          "C"
+        ]
+      }
+    },
+    {
+      "name": "conflict_after_preview",
+      "condition": {
+        "x": {
+          "$vary": {
+            "B": 2,
+            "A": 1
+          }
+        }
+      },
+      "design": {
+        "combinations": {
+          "C": {
+            "grid": [
+              "x",
+              "x"
+            ]
+          }
+        },
+        "result": "@C"
+      },
+      "expected": {
+        "stage": "validate",
+        "reason": "choice_conflict",
+        "first_choices": {
+          "x": "A"
+        },
+        "first_group_path": [
+          [
+            "A",
+            "A"
+          ]
+        ],
+        "error_group_path": [
+          [
+            "A",
+            "B"
+          ]
+        ],
+        "field": "x"
+      }
+    }
+  ]
+}

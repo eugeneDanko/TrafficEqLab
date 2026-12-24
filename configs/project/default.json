@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "paths": {
+    "data": "data",
+    "artifacts": "artifacts",
+    "registry": "registry",
+    "logs": "logs",
+    "cache": "cache"
+  }
+}
